@@ -7,6 +7,7 @@ explains it. For the settings themselves, see [[Configuration]].
 - [No spans appear in the backend](#no-spans-appear-in-the-backend)
 - [The metrics endpoint is missing](#the-metrics-endpoint-is-missing)
 - [Logs have no trace_id](#logs-have-no-trace_id)
+- [The last spans before a restart are missing](#the-last-spans-before-a-restart-are-missing)
 - [Initialize is called more than once](#initialize-is-called-more-than-once)
 - [What does otelx change globally](#what-does-otelx-change-globally)
 - [Gin handlers](#gin-handlers)
@@ -126,6 +127,16 @@ Work through these in order.
 The reverse also happens: a `trace_id` on a log line does not mean the trace
 reached the backend. An unsampled span still has valid IDs. See
 [[Correlating-Logs-and-Traces]] and [[Sampling-Traces]].
+
+## The last spans before a restart are missing
+
+The spans and metrics from just before a deploy or restart never arrive, and
+the log has no sign that `Shutdown` ran. The usual cause is a signal. When
+`docker stop` or Kubernetes sends SIGTERM, Go ends the process at once by
+default, so `defer tel.Shutdown(ctx)` in `main` never runs and the batch span
+processor loses whatever it was holding. Catch the signal with
+`signal.NotifyContext`, stop the HTTP server, and call `Shutdown` with a fresh
+context that has a timeout. See [[Graceful-Shutdown]].
 
 ## Initialize is called more than once
 
