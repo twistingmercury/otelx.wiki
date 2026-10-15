@@ -8,6 +8,7 @@
 
 **Guides**
 - [[Getting-Started]]
+- [[Graceful-Shutdown]]
 - [[Collector-and-Prometheus-Setup]]
 - [[Sampling-Traces]]
 - [[Correlating-Logs-and-Traces]]

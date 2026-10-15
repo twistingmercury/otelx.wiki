@@ -20,6 +20,7 @@ OpenTelemetry SDK providers. For the short version and a quick start, see the
 ## Guides
 
 - [[Getting-Started]]: install, initialize, shut down
+- [[Graceful-Shutdown]]: flush telemetry when a signal stops the service
 - [[Collector-and-Prometheus-Setup]]: OTLP endpoint, TLS and scraping
 - [[Sampling-Traces]]: choosing a sampler
 - [[Correlating-Logs-and-Traces]]: trace and span IDs in log lines
