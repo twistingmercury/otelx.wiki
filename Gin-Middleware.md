@@ -138,7 +138,9 @@ trace fields, it adds:
 - `bytes`: The size of the response body.
 - `error`: Present only when handlers recorded Gin errors; the errors, as text.
 
-Fields from `WithRequestHeaders` and `WithCustomFields` follow. The program
+The header fields from `WithRequestHeaders` and the fields from
+`WithCustomFields` follow `client_ip`, in that order, ahead of `error` and
+`bytes`. The program
 above prints two lines, the handler's first because the request line is
 written after the handler returns (wrapped here for reading):
 
@@ -237,8 +239,9 @@ ginmw.LoggingMiddleware(tel, ginmw.WithCustomFields(
 
 The function runs after the handlers finish, so it sees values they stored
 with `c.Set`. Only one function is kept; a later `WithCustomFields` replaces an
-earlier one. Custom fields are written after the standard ones, and a key that
-repeats a standard name appears twice in the line, so pick distinct names.
+earlier one. Custom fields are written after `client_ip` and the header
+fields, and before `error` and `bytes`. A key that repeats a standard
+name appears twice in the line, so pick distinct names.
 
 ## What to expect
 
@@ -267,6 +270,6 @@ repeats a standard name appears twice in the line, so pick distinct names.
   the otelx middleware, as above, a panicking handler unwinds through
   `LoggingMiddleware` and no `request completed` line is written for that
   request. Register `LoggingMiddleware` before `gin.Recovery()` if you want
-  a line for recovered panics. The status on that line is whatever the
-  response had when the panic hit; a handler that already wrote its body
-  reports 200.
+  a line for recovered panics. That line reports status 500 at `error`
+  level, unless the handler had already written a response, in which case it
+  reports the status already sent, such as 200 at `info`.

@@ -62,9 +62,11 @@ standard `OTEL_*` environment variables.
 - **The environment holds everything the SDK already reads.** The collector
   endpoint, headers, TLS, the sampler and extra resource attributes are set
   with `OTEL_EXPORTER_OTLP_*`, `OTEL_TRACES_SAMPLER` and
-  `OTEL_RESOURCE_ATTRIBUTES`. otelx does not add its own fields for them, so
-  what you already know about OpenTelemetry configuration still applies, and
-  operators can change them without a code change.
+  `OTEL_RESOURCE_ATTRIBUTES`. otelx adds no fields for the endpoint, headers or
+  TLS. For the sampler and exporter it offers optional `Config.Sampler` and
+  `Config.TraceExporter` overrides; when they are nil, the environment decides.
+  What you already know about OpenTelemetry configuration still applies, and
+  operators can change these settings without a code change.
 - **You get the real SDK types.** `Telemetry.TracerProvider` is a
   `*sdktrace.TracerProvider` and `Telemetry.MeterProvider` is a
   `*sdkmetric.MeterProvider`. There is no wrapper to learn, and anything the

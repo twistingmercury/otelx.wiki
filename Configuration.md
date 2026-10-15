@@ -162,14 +162,15 @@ Each has a general form and a per-signal form. The per-signal form, with
 `TRACES` in the name, overrides the general one.
 
 - `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`:
-  Collector address. Default `localhost:4317`, with TLS. An `http://` scheme
-  turns TLS off.
+  Collector address. Default `https://localhost:4317`, which uses
+  TLS. An `http://` scheme turns TLS off.
 - `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_TRACES_HEADERS`: Headers
   sent with every export, as `key=value` pairs separated by commas.
 - `OTEL_EXPORTER_OTLP_INSECURE`, `OTEL_EXPORTER_OTLP_TRACES_INSECURE`: `true`
   turns TLS off.
 - `OTEL_EXPORTER_OTLP_TIMEOUT`, `OTEL_EXPORTER_OTLP_TRACES_TIMEOUT`: Export
-  timeout. Default 10 seconds.
+  timeout in milliseconds, such as `10000`. Default 10 seconds (`10000`). A
+  value with a unit, such as `10s`, is rejected and the default stays.
 - `OTEL_EXPORTER_OTLP_COMPRESSION`, `OTEL_EXPORTER_OTLP_TRACES_COMPRESSION`:
   `gzip` enables compression. Any other value means none.
 - `OTEL_EXPORTER_OTLP_CERTIFICATE`, `OTEL_EXPORTER_OTLP_TRACES_CERTIFICATE`:
@@ -182,6 +183,22 @@ Each has a general form and a per-signal form. The per-signal form, with
 
 For setup, see [[Collector-and-Prometheus-Setup]]. otelx always creates the
 gRPC exporter; to use another transport, pass your own `TraceExporter`.
+
+`OTEL_EXPORTER_OTLP_PROTOCOL` and `OTEL_EXPORTER_OTLP_TRACES_PROTOCOL` have no
+effect; otelx always uses gRPC. For HTTP, pass an `otlptracehttp` exporter as
+`TraceExporter`.
+
+### Other SDK variables
+
+The SDK also reads these, and applies them to otelx's batch span processor and
+tracer provider. They are listed here by name only; see the OpenTelemetry SDK
+documentation for their meaning.
+
+- Batch span processor: `OTEL_BSP_SCHEDULE_DELAY`, `OTEL_BSP_EXPORT_TIMEOUT`,
+  `OTEL_BSP_MAX_QUEUE_SIZE` and `OTEL_BSP_MAX_EXPORT_BATCH_SIZE`.
+- Span limits: `OTEL_SPAN_ATTRIBUTE_COUNT_LIMIT`,
+  `OTEL_SPAN_EVENT_COUNT_LIMIT`, `OTEL_SPAN_LINK_COUNT_LIMIT` and
+  `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT`.
 
 ## Precedence
 

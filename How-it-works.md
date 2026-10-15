@@ -31,11 +31,12 @@ that values from `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` show up in
 the logs too. A field is left out when its value is empty. The level applies to
 this logger only. At `debug` or `trace`, lines also carry the caller.
 
-otelx does not send logs through the OpenTelemetry logs signal. Instead,
-`LoggerWithSpan` copies the trace and span IDs of the span in a context into a
-copy of the logger as `trace_id` and `span_id`. When the context has no valid
-span, it returns the logger unchanged. A log backend can then join a log line
-to its trace. The full field list is in [[Log-Fields-and-Resource-Attributes]].
+Logs do not go through the OpenTelemetry logs signal in otelx. Rather,
+`LoggerWithSpan` takes the trace and span IDs of the span in a context and
+puts them on a copy of the logger as `trace_id` and `span_id`. When the
+context has no valid span, it returns the logger unchanged. A log backend can
+then join a log line to its trace. The full field list is in
+[[Log-Fields-and-Resource-Attributes]].
 
 The following diagram shows how a span ID reaches a log line.
 
@@ -60,9 +61,9 @@ Metrics are on when `Config.MetricsAddr` is set. otelx uses the OpenTelemetry
 Prometheus exporter, so instruments you create with `otel.Meter` appear in
 Prometheus format.
 
-- Each `Telemetry` gets its own Prometheus registry and its own HTTP server,
-  rather than the default registry, so several instances in one process do not
-  collide.
+- Every `Telemetry` owns a separate Prometheus registry and HTTP server
+  instead of using the default registry, so several instances in one process
+  do not collide.
 - The registry also holds the Go runtime and process collectors.
 - The server serves `Config.MetricsPath`, which defaults to `/metrics`, and
   uses a 10 second read header timeout.
@@ -81,8 +82,8 @@ Tracing is on when `Config.Tracing` is true.
   `Config.TraceExporter`.
 - The sampler comes from `OTEL_TRACES_SAMPLER` and `OTEL_TRACES_SAMPLER_ARG`,
   unless `Config.Sampler` is set. The default is `parentbased_always_on`, which
-  follows the parent span's decision, so a trace that starts upstream stays
-  whole.
+  defers to the parent span's decision, so a trace begun upstream is kept
+  complete.
 - The propagator combines W3C Trace Context and Baggage.
 
 ## Resources
@@ -110,10 +111,10 @@ It does not touch anything else. In particular:
 - It does not use the default Prometheus registry.
 - It does not set a global logger, or the OpenTelemetry global logger provider.
 
-Calling `Initialize` more than once is safe, but the globals point at the
-most recent call's providers. Code that fetches a tracer or meter through `otel`
-after a later call gets the later call's providers. To use a specific
-instance, take the provider from its `Telemetry` value.
+Each call to `Initialize` replaces the globals, so they always point at the
+providers from the most recent call. Code that fetches a tracer or meter
+through `otel` after a later call gets the later call's providers. To use a
+specific instance, take the provider from its `Telemetry` value.
 
 ## Shutdown
 

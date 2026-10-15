@@ -82,7 +82,9 @@ conventions schema of `semconv/v1.43.0`.
 
 - `service.name`: `Config.ServiceName`, overridden by
   `OTEL_RESOURCE_ATTRIBUTES` and `OTEL_SERVICE_NAME`. Omitted when empty in
-  `Config` and not set in the environment, a case `Initialize` rejects.
+  `Config` and not set in the environment, a case `Initialize` rejects. It is
+  also omitted when `OTEL_SERVICE_NAME` is only whitespace and
+  `Config.ServiceName` is empty, which validation does not catch.
 - `service.version`: `Config.ServiceVersion`, overridden by
   `OTEL_RESOURCE_ATTRIBUTES`. Omitted when empty in `Config` and not set in
   the environment.
@@ -98,5 +100,5 @@ conventions schema of `semconv/v1.43.0`.
 - Any other key: Taken from `OTEL_RESOURCE_ATTRIBUTES`, a comma-separated list
   of `key=value` pairs. Present only when that variable names it.
 
-Precedence between `Config` and the environment is in
-[[Configuration#precedence]].
+Precedence between `Config` and the environment is in the Precedence section
+of [[Configuration]].
